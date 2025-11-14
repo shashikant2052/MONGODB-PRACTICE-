@@ -1,11 +1,26 @@
-import mongoose from "mongoose";
+import { MongoClient } from "mongodb";
+
+let db;
 
 export const connectDB = async () => {
   try {
-    await mongoose.connect("mongodb://127.0.0.1:27017/mongodb_practice");
-    console.log("MongoDB Connected");
-  } catch (error) {
-    console.error(error);
+    const client = new MongoClient(process.env.MONGO_URI, {
+      useUnifiedTopology: true,
+    });
+
+    await client.connect();
+    db = client.db(); // uses database from connection string
+
+    console.log("MongoDB connected");
+  } catch (err) {
+    console.error("MongoDB connection error:", err);
     process.exit(1);
   }
+};
+
+export const getDb = () => {
+  if (!db) {
+    throw new Error("Database not initialized. Call connectDB() first.");
+  }
+  return db;
 };
